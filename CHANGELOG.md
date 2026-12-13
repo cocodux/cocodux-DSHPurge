@@ -7,6 +7,16 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.6.2] — 2026-12-14
+
+### 修复
+
+- `bundles/dsh-workspace-porter-1.2.2.tgz`：修「导入完成但工作区是空的」。
+  真实归档的 `session.directory` 是「projectKey/sessionId」两层，1.2.1 在换路径时整段替换成
+  新的 projectKey，session 那一层被丢掉，日志落成 `sessions/<projectKey>/session.v4.jsonl.zstd`
+  （flat 布局），DSH 一律拒绝加载，会话全部 `stayed unattached`。
+  1.2.2 只替换第一段，并让 `registry.create` 失败时复用已注册的工作区。
+
 ## [1.6.1] — 2026-12-14
 
 ### 修复
