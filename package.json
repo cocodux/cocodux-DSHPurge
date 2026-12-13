@@ -1,6 +1,6 @@
 {
   "name": "cocodux-dshpurge",
-  "version": "1.5.4",
+  "version": "1.5.5",
   "private": true,
   "description": "DeepSeek Harness on Ubuntu/Linux: rebuild the same versions, replay the config, reapply the dsh-purge host patches, carry the two sidebar bundles, and keep the instance alive without systemd.",
   "type": "module",

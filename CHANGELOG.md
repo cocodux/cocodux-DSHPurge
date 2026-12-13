@@ -7,6 +7,15 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.5.5] — 2026-12-14
+
+### 修复
+
+- `bundles/dsh-workspace-porter-1.1.3.tgz`：修工作区迁移页面白屏——该插件的 `client.js` 里
+  `UpdateBar` 调用了 `fill(...)` 却没有定义（`fill` 只在系统监控那份里），渲染时
+  `ReferenceError`，主区域空白而侧栏正常。1.1.3 补上定义，并加 `tests/ui-helpers-test.mjs`
+  静态校验辅助函数都有声明。
+
 ## [1.5.4] — 2026-12-14
 
 ### 新增
