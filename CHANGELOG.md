@@ -7,6 +7,19 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.6.6] — 2026-12-14
+
+### 文档
+
+- `docs/TROUBLESHOOTING.md` 新增第 13 节「工作区导入：`EACCES`、会话不出现、`flat-file layout`」，
+  把跨机器搬场踩过的六层问题按现象、根因、对应版本写清楚：源机绝对路径不可创建、
+  attach 后要刷新页面、flat 布局丢 session 目录层、header cwd 未改写、同机换路径的旧副本、
+  以及三条诊断命令（注册表 sessionIds / `sessions/` 两层结构 / flat 残留 `find`）。
+
+### 修复
+
+- `CHANGELOG.md` 里一处真实主目录路径改成占位符 —— 隐私扫描自己抓出来的。
+
 ## [1.6.5] — 2026-12-14
 
 ### 变更
@@ -74,7 +87,7 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ### 说明
 
-- 现场还有一份历史遗留：日志里的堆栈指向 `/home/cocou/Test/dsh-workspace-porter`（已删除的
+- 现场还有一份历史遗留：日志里的堆栈指向 `<旧目录>/dsh-workspace-porter`（已删除的
   旧位置）。profile 重新 link 到源码目录并重启后，加载的才是 1.1.4。
 
 ## [1.5.5] — 2026-12-14

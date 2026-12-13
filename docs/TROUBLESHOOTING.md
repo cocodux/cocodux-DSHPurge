@@ -143,3 +143,91 @@ node .../community.js reanchor apply <id> --yes
 
 保留 `~/dsh-home`（配置、预设、红队工具、会话）即可；`~/.local` 与
 `~/cocodux-DSHPurge` 重新装。注意 `~/dsh-home/.dsh-web-env` 里的公网参数要按新机器改。
+---
+
+## 13. 工作区导入：`EACCES`、会话不出现、`flat-file layout`
+
+跨机器搬工作区（插件「工作区迁移」）时踩过的坑，按出现顺序排。用 `<src>` 表示导出方的
+用户名、`<dst>` 表示导入方的用户名，别把这两台机器的路径当成同一个。
+
+### 13.1 `EACCES: permission denied, mkdir '/home/<src>/...'`
+
+归档里记的是**源机的绝对路径**。导入方没有那个用户目录，插件去递归创建它，
+而 `/home` 属 `root:root 755`，普通用户写不进去 → `EACCES`。
+
+**这时的正确做法**：在导入面板里把每个工作区的「恢复到」改成导入方的路径
+（插件会自动预填 `$HOME/<工作区名>`）。路径一变，会话日志会跟着改写，见 13.3。
+
+**应急**（不想改路径）：让那个路径在这台机器上存在即可
+
+```bash
+sudo mkdir -p /home/<src> && sudo chown "$USER:$USER" /home/<src>
+```
+
+### 13.2 导入完成，但展开工作区看不到会话
+
+`attach` 已经写进 `storages/workspace.json`，但侧栏的会话列表是**进程内 registry** 渲染的。
+**刷新页面**即可（1.2.5 起导入结果里会直接提示这句）。仍不出现就重启 `dshctl restart`。
+
+### 13.3 `unsupported flat-file layout`
+
+```
+session artifact ".../sessions/--home-<dst>-Test--/session.v4.jsonl.zstd"
+uses the unsupported flat-file layout
+```
+
+DSH 的布局是**两层**：`sessions/<projectKey>/<sessionId>/session.v4.jsonl.zstd`。
+文件直接躺在 `<projectKey>/` 下说明是早先版本换路径时算错了目录。1.2.3 起换路径会强制重写
+并自动清残留；老数据可以手动删掉（`-maxdepth 2` 只命中 flat，不碰正常的两层结构）：
+
+```bash
+find ~/dsh-home/sessions -maxdepth 2 -name 'session.v4.jsonl.zstd' -print
+find ~/dsh-home/sessions -maxdepth 2 -name 'session.v4.jsonl.zstd' -delete
+```
+
+1.2.4 起面板顶部直接给「清理它们」按钮，不用再进终端。
+
+### 13.4 `cannot attach session ...: its cwd resolves to '<旧路径>'`
+
+会话日志 header 里的 `cwd` 还是旧路径。DSH 会校验「header 的 cwd」与「日志实际所在目录」，
+不一致就拒绝挂载 —— 所以换路径必须改写 header（插件逐帧解压 → 替换 → 重新压缩，帧数不变）。
+
+同一个现象还有另一种来源：**同一台机器**把归档导到另一个目录时，旧 projectKey 下已经存在
+同一 session 的副本，DSH 按 id 找 artifact 可能命中旧那份。1.2.5 起会给 warning
+`same session id also exists at sessions/<旧目录>`。跨机器没有这种情况。
+
+### 13.5 三条诊断命令
+
+```bash
+# 注册表里这个工作区挂了几个会话
+python3 - <<'EOF'
+import json
+j = json.load(open('/home/<dst>/dsh-home/storages/workspace.json'))
+for w in j['tables']['workspaces'].values():
+    print(w.get('title'), w.get('path'), 'sessions:', len(w.get('sessionIds', [])))
+EOF
+
+# 磁盘上是不是两层结构
+ls ~/dsh-home/sessions/--home-<dst>-Test--/ | head
+
+# 有没有 flat 残留
+find ~/dsh-home/sessions -maxdepth 2 -name 'session.v4.jsonl.zstd'
+```
+
+注册表有会话而界面为空 → 刷新/重启（13.2）；注册表为 0 → 看导入结果里的 warnings。
+
+### 13.6 插件版本对照
+
+| 现象 | 修在 |
+|---|---|
+| `EACCES mkdir '/home/<src>'` | 1.2.0 目标路径映射 |
+| 「恢复到」显示建议值但没生效 | 1.2.1 |
+| 祖先目录不可写却去递归创建 | 1.2.1 |
+| flat 布局（丢 session 目录层） | 1.2.2 |
+| 重导仍报 flat（会话被当 skipped） | 1.2.3 |
+| 一个坏文件让整页打不开 | 1.2.4 |
+| 导入后不刷新以为没生效 | 1.2.5（提示语） |
+
+```bash
+node -p "require(process.env.HOME+'/dsh-home/profiles/web/node_modules/dsh-workspace-porter/package.json').version"
+```
