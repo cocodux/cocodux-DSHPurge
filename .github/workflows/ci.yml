@@ -1,0 +1,73 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.x', '24.x']
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: report toolchain
+        run: |
+          node -v
+          npm -v
+          tar --version | head -1
+
+      - name: verify (syntax, tests, privacy scan, manifests, pack)
+        run: bash scripts/verify-repo.sh
+
+      - name: build release artifacts
+        run: bash scripts/package.sh --from-head
+
+      - name: inspect the source tarball
+        run: |
+          set -euo pipefail
+          tarball="$(ls dist/cocodux-dshpurge-*.tar.gz)"
+          tar -tzf "$tarball" | sort > /tmp/entries.txt
+          head -40 /tmp/entries.txt
+          for required in \
+            "package.json" "README.md" "LICENSE" \
+            "bundles/dsh-system-monitor-1.1.1.tgz" \
+            "bundles/dsh-workspace-porter-1.1.1.tgz" \
+            "scripts/install-bundles.sh" \
+            "deploy/Dockerfile" \
+            "deploy/systemd/dsh-web.service" \
+            "vendor/dsh-purge-community/1.7.26/package.json" \
+            "vendor/dsh-purge-community/1.7.33/package.json" \
+            "payload/prompt-inject.md" \
+            "payload/redteam/setup.sh" \
+            "scripts/setup-github-auth.sh"; do
+            grep -q "/$required$" /tmp/entries.txt || { echo "missing $required"; exit 1; }
+          done
+          if grep -qE '/(\.git|node_modules|dsh-home|sessions|attachments)/' /tmp/entries.txt; then
+            echo "privacy: runtime state leaked into the tarball"
+            exit 1
+          fi
+
+      - name: upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-node-${{ matrix.node }}
+          path: dist/
+          if-no-files-found: error

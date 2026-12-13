@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "id": "unrestricted",
+  "digest": "a78064a936b4899b54df700fd97f56d17f27092df9dfd976ed2c1df900350174",
+  "created": "2026-12-13T18:10:35.935Z",
+  "policies": [
+    {
+      "at": [
+        15,
+        "config",
+        1
+      ],
+      "childId": "unrestricted-child-b5beb73b2d",
+      "deny": [
+        "subagent_fork",
+        "workflow",
+        "ralph"
+      ],
+      "rowId": "tool-subagent"
+    }
+  ],
+  "files": [
+    {
+      "name": "agent.cordis.yml",
+      "sha256": "535aedd3bb5b61b79315bb54de90e9d07e66d5b1a2715a35e68679b401907056"
+    },
+    {
+      "name": "preset.yml",
+      "sha256": "24beb324086a107414bd375a8a28df32b49beaf55441895b87f56480a5262c3b"
+    }
+  ],
+  "sourceUnchanged": true
+}

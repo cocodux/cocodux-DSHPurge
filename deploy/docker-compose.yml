@@ -1,0 +1,32 @@
+# One Harness instance with both bundles and a persistent home.
+#
+#   docker compose -f deploy/docker-compose.yml up -d --build
+#
+# Keep the web app behind the host firewall: it binds the container network and
+# the profile's own Host/Origin fence, not a public listener. Put nginx or Caddy
+# in front when it has to be reachable from outside, and pass --trusted-host.
+services:
+  dsh:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        DSH_VERSION: ${DSH_VERSION:-0.2.2-rc.3}
+    image: dsh-bundles:${DSH_TAG:-1.0.0}
+    container_name: dsh
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${DSH_PORT:-3080}:3080"
+    environment:
+      DSH_HOME: /dsh-home
+      DSH_PROFILE: web
+      DSH_PORT: "3080"
+      TZ: ${TZ:-Asia/Shanghai}
+    volumes:
+      - dsh-home:/dsh-home
+    stop_grace_period: 20s
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  dsh-home:

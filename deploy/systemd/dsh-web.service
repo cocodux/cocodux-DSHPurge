@@ -1,0 +1,41 @@
+[Unit]
+Description=DeepSeek Harness Web UI with system monitor and workspace porter
+Documentation=file:/opt/cocodux-DSHPurge/README.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Create the account first:
+#   sudo useradd --system --create-home --home-dir /var/lib/dsh-home --shell /usr/sbin/nologin dsh
+User=dsh
+Group=dsh
+Environment=DSH_HOME=/var/lib/dsh-home
+Environment=DSH_PROFILE=web
+Environment=NODE_ENV=production
+# The web app refuses a wildcard address: bind loopback and let nginx or Caddy
+# terminate TLS in front of it (see deploy/nginx/dsh-web.conf.example).
+ExecStart=/usr/local/bin/dsh --profile web --host 127.0.0.1 --port 3080 --no-open
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
+StateDirectory=dsh-home
+StateDirectoryMode=0700
+
+# Hardening: the Harness needs to write only its own home.
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=no
+ReadWritePaths=/var/lib/dsh-home
+
+[Install]
+WantedBy=multi-user.target
