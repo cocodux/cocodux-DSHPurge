@@ -7,6 +7,15 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.6.3] — 2026-12-14
+
+### 修复
+
+- `bundles/dsh-workspace-porter-1.2.3.tgz`：装 1.2.2 再导入仍报 flat 布局。本机已登记过这些
+  会话 id（上一次导入）时，插件把它们当 `skipped` 跳过 —— 日志既不重写也不搬进两层目录，
+  DSH 继续加载旧的 flat 文件并拒绝。1.2.3 在换路径时一律重写，并清掉
+  `sessions/<projectKey>/session.v4.jsonl.zstd` 这类残留。
+
 ## [1.6.2] — 2026-12-14
 
 ### 修复
