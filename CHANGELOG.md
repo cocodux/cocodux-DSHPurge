@@ -7,6 +7,17 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.6.0] — 2026-12-14
+
+### 新增
+
+- `bundles/dsh-workspace-porter-1.2.0.tgz`：**导入支持目标路径映射**。归档里记的是源机绝对
+  路径，换机器导入时插件以前只会照原样 `mkdir`，于是去建源机的 home（如 `/home/cocou`），
+  父目录 `/home` 属 root 不可写 → `EACCES: permission denied, mkdir '/home/cocou'`。
+  现在 `inspect` 给 `suggestedPath`（`$HOME/<工作区目录名>`），导入面板每个工作区可改
+  「恢复到」，`POST /import` 接受 `targets`；路径变化时会话日志写入新的 `projectKey` 桶，
+  并逐帧改写 header 的 `cwd`，DSH 才不会判 `corrupt session log`。
+
 ## [1.5.6] — 2026-12-14
 
 ### 修复
