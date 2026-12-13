@@ -48,8 +48,8 @@ jobs:
           head -40 /tmp/entries.txt
           for required in \
             "package.json" "README.md" "LICENSE" \
-            "bundles/dsh-system-monitor-1.1.1.tgz" \
-            "bundles/dsh-workspace-porter-1.1.1.tgz" \
+            "bundles/dsh-system-monitor-1.1.2.tgz" \
+            "bundles/dsh-workspace-porter-1.1.2.tgz" \
             "scripts/install-bundles.sh" \
             "deploy/Dockerfile" \
             "deploy/systemd/dsh-web.service" \
