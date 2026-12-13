@@ -7,6 +7,20 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.5.6] — 2026-12-14
+
+### 修复
+
+- `bundles/dsh-workspace-porter-1.1.4.tgz`：导入时 `EACCES mkdir` 与「目录不存在」的
+  误报。插件以前把 `fsp.stat()` 的任何失败都 catch 成 `false`，界面因此声称要新建目录，
+  apply 再 `mkdir` 就抛裸 `EACCES`，真正原因被吞掉。1.1.4 保留错误码
+  （`existsError`）、在 `mkdir` 前探测父目录可写性，并把诊断写进 Host 日志。
+
+### 说明
+
+- 现场还有一份历史遗留：日志里的堆栈指向 `/home/cocou/Test/dsh-workspace-porter`（已删除的
+  旧位置）。profile 重新 link 到源码目录并重启后，加载的才是 1.1.4。
+
 ## [1.5.5] — 2026-12-14
 
 ### 修复
