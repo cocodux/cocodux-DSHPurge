@@ -243,7 +243,14 @@ case "${1:-status}" in
   restart) stop; sleep 1; start ;;
   logs) tail -n "${2:-40}" "$DSH_HOME/logs/service.log" ;;
   token)
-    grep -oE "http://[0-9a-zA-Z.-]+(:[0-9]+)?/\?token=[A-Za-z0-9_-]*" "$DSH_HOME/logs/service.log" | tail -1
+    # --fresh 追加一个时间戳：URL 变了，浏览器就不会拿着旧页面（旧模块 rev）不放。
+    # 重启或更新后，旧页面的 rev 已经被服务端丢弃，硬刷新不了时用这个地址。
+    _url="$(grep -oE "http://[0-9a-zA-Z.-]+(:[0-9]+)?/\?token=[A-Za-z0-9_-]*" "$DSH_HOME/logs/service.log" | tail -1)"
+    if [ "${2:-}" = "--fresh" ] && [ -n "$_url" ]; then
+      case "$_url" in *\?*) _url="$_url&_=$(date +%s)" ;; *) _url="$_url?_=$(date +%s)" ;; esac
+    fi
+    [ -n "$_url" ] && echo "$_url"
+    [ "${2:-}" = "--fresh" ] && echo "（带时间戳，保证绕过浏览器缓存与旧模块引用）"
     [ -n "$DSH_PUBLIC_URL" ] && echo "（首次访问用上面地址；之后直接开 ${DSH_PUBLIC_URL}）"
     ;;
   version|--version|-V) cmd_version ;;
@@ -267,7 +274,9 @@ case "${1:-status}" in
     exec bash "$WS_TOOL" "$@"
     ;;
   *) cat <<'EOF'
-用法：dshctl {status|start|stop|restart|logs [n]|token|version|update|verify|watchdog|ws <子命令>}
+用法：dshctl {status|start|stop|restart|logs [n]|token [--fresh]|version|update|verify|watchdog|ws <子命令>}
+
+  token --fresh                    带时间戳的访问地址：重启后用它能绕过旧页面缓存
 
   version                          迁移器版本、运行时与已装插件版本、服务状态
   update --check                   只查最新发行版，不改动
