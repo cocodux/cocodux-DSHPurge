@@ -7,6 +7,14 @@ DSH `0.2.2-rc.3` + purge `1.7.26` + Node ≥ 24.9。
 
 ---
 
+## [1.6.5] — 2026-12-14
+
+### 变更
+
+- `bundles/dsh-workspace-porter-1.2.5.tgz`：导入成功后提示「刷新页面后左侧工作区里就能看到这些
+  会话」——attach 已写进 `storages/workspace.json`，但侧栏读进程内 registry，不刷新会以为没导进去。
+  另为「同一台机器导到另一个目录」补一条 warning（旧 projectKey 下存在同 session 副本）。
+
 ## [1.6.4] — 2026-12-14
 
 ### 修复
